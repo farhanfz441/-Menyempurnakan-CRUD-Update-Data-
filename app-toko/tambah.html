@@ -1,429 +1,1055 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<title>Tambah Barang</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HanzStore — Katalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  body {
-    font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #dce8f8 0%, #c8d9f0 40%, #b8cfe8 100%);
-    min-height: 100vh;
-    padding: 40px 20px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
+  /* brand */
+  --brand-1: #7c6af7;
+  --brand-2: #a78bfa;
+  --brand-3: #38bdf8;
+  --brand-grad: linear-gradient(135deg, #7c6af7 0%, #a78bfa 50%, #38bdf8 100%);
+  --brand-glow: rgba(124, 106, 247, 0.35);
 
-  .container {
-    width: 100%;
-    max-width: 620px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
+  /* accent */
+  --green: #34d399;
+  --green-dim: rgba(52, 211, 153, 0.12);
+  --green-border: rgba(52, 211, 153, 0.25);
+  --amber: #fbbf24;
+}
 
-  /* Header badge */
-  .page-header { text-align: center; }
-  .page-header .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.55);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.8);
-    border-radius: 999px;
-    padding: 8px 20px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #3a6fc4;
-    letter-spacing: 0.3px;
-  }
-  .badge .dot {
-    width: 8px; height: 8px;
-    background: #4a90e2;
-    border-radius: 50%;
-    animation: pulse 1.8s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.7); }
-  }
+/* ---- DARK ---- */
+[data-theme="dark"] {
+  --bg:          #08090f;
+  --bg-2:        #0d0f1a;
+  --bg-3:        #111320;
+  --bg-4:        #161929;
+  --surface:     #13151f;
+  --surface-2:   #1a1d2e;
+  --border:      rgba(255,255,255,0.06);
+  --border-2:    rgba(255,255,255,0.10);
+  --border-3:    rgba(255,255,255,0.16);
+  --text:        #f0f0ff;
+  --text-2:      #8b8fba;
+  --text-3:      #3e4268;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
 
-  /* Card */
-  .card {
-    background: rgba(255,255,255,0.75);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.9);
-    border-radius: 20px;
-    padding: 32px;
-    box-shadow: 0 8px 32px rgba(74,144,226,0.12), 0 2px 8px rgba(0,0,0,0.06);
-  }
+/* ---- LIGHT ---- */
+[data-theme="light"] {
+  --bg:          #f7f8ff;
+  --bg-2:        #eef0ff;
+  --bg-3:        #e6e9ff;
+  --bg-4:        #dde0ff;
+  --surface:     #ffffff;
+  --surface-2:   #f0f1ff;
+  --border:      rgba(100,100,180,0.10);
+  --border-2:    rgba(100,100,180,0.18);
+  --border-3:    rgba(100,100,180,0.30);
+  --text:        #0a0b1e;
+  --text-2:      #4a4f7a;
+  --text-3:      #9098cc;
+  --noise: none;
+  color-scheme: light;
+}
 
-  .card-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 24px;
-  }
-  .card-title .icon {
-    width: 38px; height: 38px;
-    background: linear-gradient(135deg, #4a90e2, #357abd);
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 17px;
-    box-shadow: 0 4px 12px rgba(74,144,226,0.35);
-  }
-  .card-title h2 {
-    font-size: 17px;
-    font-weight: 700;
-    color: #1a2e4a;
-    letter-spacing: -0.2px;
-  }
-  .card-title span {
-    font-size: 12px;
-    font-weight: 400;
-    color: #7a9bbf;
-    display: block;
-  }
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* Input group */
-  .input-group { margin-bottom: 16px; position: relative; }
-  .input-group label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: #4a6fa5;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .input-wrap { position: relative; }
-  .input-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 16px;
-    pointer-events: none;
-    opacity: 0.55;
-  }
-  input {
-    width: 100%;
-    padding: 13px 16px 13px 42px;
-    border-radius: 12px;
-    border: 1.5px solid #d0dff0;
-    background: rgba(255,255,255,0.8);
-    font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    color: #1a2e4a;
-    transition: all 0.2s;
-    outline: none;
-  }
-  input:focus {
-    border-color: #4a90e2;
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(74,144,226,0.12);
-  }
-  input::placeholder { color: #a8bdd4; font-size: 13px; }
+html { scroll-behavior: smooth; }
 
-  /* Button */
-  .btn {
-    width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
-    border: none;
-    color: white;
-    border-radius: 12px;
-    cursor: pointer;
-    font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    transition: all 0.2s;
-    box-shadow: 0 4px 14px rgba(74,144,226,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 4px;
-  }
-  .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(74,144,226,0.5);
-  }
-  .btn:active { transform: translateY(0); }
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  overflow-x: hidden;
+}
 
-  /* Response message */
-  #response {
-    text-align: center;
-    font-size: 13px;
-    font-weight: 500;
-    margin-top: 14px;
-    padding: 10px 16px;
-    border-radius: 10px;
-    display: none;
-  }
-  #response.success {
-    display: block;
-    color: #1a7a4a;
-    background: rgba(39,174,96,0.1);
-    border: 1px solid rgba(39,174,96,0.25);
-  }
-  #response.error {
-    display: block;
-    color: #c0392b;
-    background: rgba(231,76,60,0.1);
-    border: 1px solid rgba(231,76,60,0.25);
-  }
+/* ═══════════════════════════════════════
+   MESH BACKGROUND
+═══════════════════════════════════════ */
+.mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
 
-  /* Stats row */
-  .stats-row {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .stat-card {
-    flex: 1;
-    background: linear-gradient(135deg, rgba(74,144,226,0.1), rgba(53,122,189,0.06));
-    border: 1px solid rgba(74,144,226,0.18);
-    border-radius: 12px;
-    padding: 14px 16px;
-    text-align: center;
-  }
-  .stat-value { font-size: 22px; font-weight: 700; color: #2869b0; }
-  .stat-label { font-size: 11px; color: #7a9bbf; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+.mesh-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0;
+  animation: blobFloat 20s ease-in-out infinite;
+}
 
-  /* Table */
-  .table-wrap { overflow-x: auto; border-radius: 12px; }
-  table { width: 100%; border-collapse: collapse; min-width: 360px; }
-  thead tr {
-    background: linear-gradient(90deg, rgba(74,144,226,0.08), rgba(53,122,189,0.05));
-  }
-  th {
-    padding: 12px 16px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #4a6fa5;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    text-align: left;
-    border-bottom: 2px solid rgba(74,144,226,0.15);
-  }
-  td {
-    padding: 13px 16px;
-    font-size: 13.5px;
-    color: #2c4a6e;
-    border-bottom: 1px solid rgba(74,144,226,0.08);
-    transition: background 0.15s;
-  }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover td { background: rgba(74,144,226,0.04); }
+[data-theme="dark"] .mesh-blob { opacity: 1; }
+[data-theme="light"] .mesh-blob { opacity: 0.4; }
 
-  .item-name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .item-name::before {
-    content: '';
-    width: 6px; height: 6px;
-    background: #4a90e2;
-    border-radius: 50%;
-    display: inline-block;
-    flex-shrink: 0;
-  }
-  .price-badge {
-    display: inline-flex;
-    align-items: center;
-    background: linear-gradient(135deg, #e8f2fd, #d0e6f8);
-    color: #2869b0;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 20px;
-    border: 1px solid rgba(74,144,226,0.2);
-  }
+.blob-1 {
+  width: 700px; height: 700px;
+  top: -200px; right: -150px;
+  background: radial-gradient(circle, rgba(124,106,247,0.18) 0%, transparent 70%);
+  animation-delay: 0s; animation-duration: 22s;
+}
+.blob-2 {
+  width: 500px; height: 500px;
+  bottom: -150px; left: -100px;
+  background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+  animation-delay: -7s; animation-duration: 18s;
+}
+.blob-3 {
+  width: 400px; height: 400px;
+  top: 40%; left: 35%;
+  background: radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 70%);
+  animation-delay: -14s; animation-duration: 25s;
+}
 
-  /* Empty state */
-  .empty-state { text-align: center; padding: 30px 0; color: #9ab5d0; }
-  .empty-state .empty-icon { font-size: 36px; margin-bottom: 8px; }
-  .empty-state p { font-size: 13px; }
+@keyframes blobFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(30px, -20px) scale(1.04); }
+  66%  { transform: translate(-20px, 15px) scale(0.97); }
+}
+
+/* noise layer */
+.mesh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-repeat: repeat;
+  opacity: 0.6;
+  mix-blend-mode: overlay;
+}
+
+/* ═══════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════ */
+.topbar {
+  position: sticky; top: 0; z-index: 500;
+  height: 64px;
+  display: flex; align-items: center;
+  padding: 0 40px;
+  justify-content: space-between;
+  background: transparent;
+  transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+}
+
+.topbar.scrolled {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+  border-bottom: 1px solid var(--border-2);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* brand */
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 36px; height: 36px;
+  background: var(--brand-grad);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 24px var(--brand-glow);
+  position: relative;
+  flex-shrink: 0;
+}
+.brand-mark svg { width: 18px; height: 18px; fill: #fff; }
+.brand-mark::after {
+  content: '';
+  position: absolute; inset: -1px;
+  border-radius: 11px;
+  background: var(--brand-grad);
+  opacity: 0.3;
+  filter: blur(6px);
+  z-index: -1;
+}
+.brand-text { display: flex; flex-direction: column; }
+.brand-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.brand-sub {
+  font-size: 9px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 2px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+/* topbar right */
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.pill-live {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 14px;
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  border-radius: 999px;
+  font-size: 11px; font-weight: 600; color: var(--green);
+  letter-spacing: 0.3px;
+  font-family: 'Sora', sans-serif;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-dim);
+  animation: livePulse 2s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--green-dim); }
+  50%       { box-shadow: 0 0 0 6px transparent; }
+}
+
+/* theme toggle */
+.theme-toggle {
+  width: 44px; height: 24px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+  flex-shrink: 0;
+}
+.theme-toggle-knob {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--brand-grad);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: transform 0.35s var(--ease-spring);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+[data-theme="light"] .theme-toggle-knob { transform: translateX(20px); }
+
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+.icon-btn:hover { border-color: var(--border-3); color: var(--text); background: var(--surface-2); }
+.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn.spinning svg { animation: spin 0.6s linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero {
+  position: relative; z-index: 1;
+  text-align: center;
+  padding: 80px 24px 64px;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px;
+  background: color-mix(in srgb, var(--brand-1) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-1) 25%, transparent);
+  border-radius: 999px;
+  font-size: 11px; font-weight: 600; color: var(--brand-2);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  animation: fadeDown 0.6s var(--ease-out) both;
+  font-family: 'Sora', sans-serif;
+}
+.hero-tag-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--brand-2);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+.hero-headline {
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(36px, 6vw, 62px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  color: var(--text);
+  margin-bottom: 20px;
+  animation: fadeDown 0.6s 0.08s var(--ease-out) both;
+}
+
+.hero-headline em {
+  font-style: normal;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--text-2);
+  max-width: 440px;
+  margin: 0 auto 48px;
+  font-weight: 300;
+  animation: fadeDown 0.6s 0.16s var(--ease-out) both;
+  font-family: 'Sora', sans-serif;
+}
+
+/* stats cluster */
+.stats-cluster {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 20px;
+  overflow: hidden;
+  animation: fadeDown 0.6s 0.24s var(--ease-out) both;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.15), 0 0 0 1px var(--border);
+}
+
+[data-theme="light"] .stats-cluster { box-shadow: 0 8px 40px rgba(100,100,200,0.10); }
+
+.stat-cell {
+  padding: 18px 30px;
+  text-align: center;
+  position: relative;
+}
+.stat-cell + .stat-cell::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; height: 60%;
+  width: 1px;
+  background: var(--border-2);
+}
+.stat-num {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px; font-weight: 500;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  display: block;
+  font-size: 9.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--text-3);
+  font-family: 'Sora', sans-serif;
+}
+
+/* ═══════════════════════════════════════
+   CONTROLS BAR
+═══════════════════════════════════════ */
+.controls {
+  position: relative; z-index: 10;
+  padding: 0 40px 28px;
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.fchip {
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border-2);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.22s var(--ease-out);
+  white-space: nowrap;
+}
+.fchip:hover { border-color: var(--border-3); color: var(--text); }
+.fchip.on {
+  background: var(--brand-grad);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 18px var(--brand-glow);
+}
+
+.search-field {
+  position: relative;
+}
+.search-field svg {
+  position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--text-3);
+  pointer-events: none;
+}
+.search-field input {
+  padding: 8px 16px 8px 36px;
+  border: 1px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--surface);
+  font-family: 'Sora', sans-serif;
+  font-size: 13px; color: var(--text);
+  outline: none; width: 220px;
+  transition: all 0.25s;
+}
+.search-field input::placeholder { color: var(--text-3); }
+.search-field input:focus {
+  border-color: var(--brand-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-1) 18%, transparent);
+  background: var(--bg);
+}
+
+/* ═══════════════════════════════════════
+   SORT LABEL
+═══════════════════════════════════════ */
+.sort-meta {
+  position: relative; z-index: 1;
+  padding: 0 40px 16px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; color: var(--text-3); font-weight: 500;
+  font-family: 'Sora', sans-serif;
+}
+.sort-meta span { color: var(--brand-2); font-weight: 600; }
+
+/* ═══════════════════════════════════════
+   PRODUCT GRID
+═══════════════════════════════════════ */
+.grid {
+  position: relative; z-index: 1;
+  padding: 0 40px 80px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+/* ═══════════════════════════════════════
+   PRODUCT CARD
+═══════════════════════════════════════ */
+.pcard {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 22px 20px;
+  overflow: hidden;
+  cursor: default;
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.3s, border-color 0.3s;
+  animation: fadeUp 0.5s var(--ease-out) both;
+}
+
+.pcard::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border-3) 40%, transparent 100%);
+  transition: opacity 0.3s;
+}
+
+.pcard:hover {
+  transform: translateY(-6px) scale(1.012);
+  border-color: color-mix(in srgb, var(--brand-1) 40%, transparent);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25), 0 0 0 1px color-mix(in srgb, var(--brand-1) 15%, transparent);
+}
+
+[data-theme="light"] .pcard:hover {
+  box-shadow: 0 20px 60px rgba(100,100,200,0.15), 0 0 0 1px color-mix(in srgb, var(--brand-1) 20%, transparent);
+}
+
+/* card glow on hover */
+.pcard::after {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.pcard:hover::after { opacity: 1; }
+
+/* card number badge */
+.card-num {
+  position: absolute; top: 20px; right: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 500;
+  color: var(--text-3);
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  padding: 3px 8px; border-radius: 6px;
+  letter-spacing: 0.5px;
+}
+
+/* category pill */
+.card-cat {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--brand-2);
+  margin-bottom: 12px;
+  font-family: 'Sora', sans-serif;
+}
+.card-cat-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--brand-2);
+}
+
+.card-name {
+  font-family: 'Sora', sans-serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 6px;
+  letter-spacing: -0.4px;
+  padding-right: 48px;
+}
+
+.card-sub {
+  font-size: 11px; color: var(--text-3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 20px;
+}
+
+/* divider */
+.card-line {
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-2) 0%, transparent 100%);
+  margin-bottom: 18px;
+}
+
+/* footer */
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.card-price {
+  display: flex; flex-direction: column; gap: 1px;
+}
+.price-label {
+  font-size: 9px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-3);
+  font-family: 'Sora', sans-serif;
+}
+.price-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px; font-weight: 500;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.card-stock {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+  color: var(--green);
+  font-family: 'Sora', sans-serif;
+}
+.stock-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+/* ═══════════════════════════════════════
+   SKELETON
+═══════════════════════════════════════ */
+@keyframes shimmer {
+  0% { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+.skel {
+  background: linear-gradient(90deg,
+    var(--bg-2) 25%,
+    var(--bg-3) 50%,
+    var(--bg-2) 75%
+  );
+  background-size: 1200px 100%;
+  animation: shimmer 1.6s infinite;
+  border-radius: 8px;
+}
+.skel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 22px 20px;
+  animation: none;
+}
+
+/* ═══════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════ */
+.empty {
+  grid-column: 1 / -1;
+  padding: 80px 20px;
+  text-align: center;
+  color: var(--text-3);
+}
+.empty-icon {
+  font-size: 56px;
+  display: block;
+  margin-bottom: 20px;
+  opacity: 0.6;
+}
+.empty h3 {
+  font-family: 'Sora', sans-serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--text-2);
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+.empty p { font-size: 14px; color: var(--text-3); }
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+.footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 32px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-brand {
+  font-family: 'Sora', sans-serif;
+  font-size: 15px; font-weight: 700;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.3px;
+}
+.footer-copy {
+  font-size: 12px; color: var(--text-3);
+  font-family: 'Sora', sans-serif;
+}
+.footer-copy a { color: var(--brand-2); text-decoration: none; }
+
+/* ═══════════════════════════════════════
+   SCROLL TO TOP
+═══════════════════════════════════════ */
+.back-top {
+  position: fixed; bottom: 32px; right: 32px; z-index: 999;
+  width: 44px; height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text-2);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  transition: all 0.25s var(--ease-out);
+  opacity: 0; pointer-events: none;
+  transform: translateY(8px);
+}
+.back-top.visible { opacity: 1; pointer-events: all; transform: none; }
+.back-top:hover { color: var(--text); border-color: var(--brand-1); box-shadow: 0 8px 32px var(--brand-glow); }
+.back-top svg { width: 18px; height: 18px; }
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-3); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-1); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 640px) {
+  .topbar { padding: 0 20px; }
+  .hero { padding: 60px 20px 48px; }
+  .controls { padding: 0 20px 24px; flex-direction: column; align-items: flex-start; }
+  .search-field input { width: 100%; }
+  .grid { padding: 0 20px 60px; }
+  .sort-meta { padding: 0 20px 14px; }
+  .footer { padding: 24px 20px; }
+  .stats-cluster { flex-direction: column; border-radius: 16px; }
+  .stat-cell + .stat-cell::before { top: 0; left: 20%; width: 60%; height: 1px; }
+}
 </style>
 </head>
 <body>
 
-<div class="container">
-
-  <!-- Header -->
-  <div class="page-header">
-    <div class="badge">
-      <span class="dot"></span>
-      Sistem Manajemen Toko
-    </div>
-  </div>
-
-  <!-- FORM CARD -->
-  <div class="card">
-    <div class="card-title">
-      <div>
-        <h2>Tambah Barang</h2>
-        <span>Isi form di bawah untuk menambah produk baru</span>
-      </div>
-    </div>
-
-    <form id="formBarang">
-      <div class="input-group">
-        <label>Nama Barang</label>
-        <div class="input-wrap">
-          <input type="text" id="nama" placeholder="" required>
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label>Harga (Rp)</label>
-        <div class="input-wrap">
-          <input type="number" id="harga" placeholder="" required>
-        </div>
-      </div>
-
-      <button type="submit" class="btn">
-        <span>✚</span> Simpan Barang
-      </button>
-    </form>
-
-    <p id="response"></p>
-  </div>
-
-  <!-- LIST CARD -->
-  <div class="card">
-    <div class="card-title">
-      <div>
-        <h2>Daftar Barang</h2>
-        <span>Semua produk yang tersedia di toko</span>
-      </div>
-    </div>
-
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-value" id="totalBarang">—</div>
-        <div class="stat-label">Total Produk</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="rataHarga">—</div>
-        <div class="stat-label">Rata-rata Harga</div>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Nama Barang</th>
-            <th>Harga</th>
-          </tr>
-        </thead>
-        <tbody id="listBarang">
-          <tr>
-            <td colspan="3">
-              <div class="empty-state">
-                <div class="empty-icon">📭</div>
-                <p>Belum ada data barang</p>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
+<!-- ambient mesh -->
+<div class="mesh" aria-hidden="true">
+  <div class="mesh-blob blob-1"></div>
+  <div class="mesh-blob blob-2"></div>
+  <div class="mesh-blob blob-3"></div>
 </div>
 
+<!-- ═══ TOPBAR ═══ -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#">
+    <div class="brand-mark">
+      <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 5.5A2.5 2.5 0 015.5 3h9A2.5 2.5 0 0117 5.5v1A2.5 2.5 0 0114.5 9h-9A2.5 2.5 0 013 6.5v-1zM4 11h12v5.25A1.75 1.75 0 0114.25 18H5.75A1.75 1.75 0 014 16.25V11z"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">HanzStore</div>
+      <span class="brand-sub">Katalog Produk</span>
+    </div>
+  </a>
+
+  <div class="topbar-right">
+    <!-- Kelola Produk link -->
+    <button onclick="window.location.href='index.html'" style="
+      display:flex;align-items:center;gap:7px;
+      padding:7px 16px;
+      border-radius:10px;
+      border:1px solid rgba(124,106,247,0.35);
+      background:rgba(124,106,247,0.08);
+      font-family:'Sora',sans-serif;
+      font-size:12px;font-weight:600;
+      color:var(--brand-2);
+      cursor:pointer;transition:all 0.2s;
+      white-space:nowrap;
+    "
+    onmouseover="this.style.background='rgba(124,106,247,0.18)';this.style.borderColor='rgba(124,106,247,0.6)'"
+    onmouseout="this.style.background='rgba(124,106,247,0.08)';this.style.borderColor='rgba(124,106,247,0.35)'">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><rect x="0" y="0" width="5.5" height="5.5" rx="1"/><rect x="7.5" y="0" width="5.5" height="5.5" rx="1"/><rect x="0" y="7.5" width="5.5" height="5.5" rx="1"/><rect x="7.5" y="7.5" width="5.5" height="5.5" rx="1"/></svg>
+      Kelola Produk
+    </button>
+
+    <div class="pill-live">
+      <span class="live-dot"></span>
+      Live
+    </div>
+
+    <!-- Theme toggle -->
+    <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle tema" role="button" aria-label="Toggle dark/light mode">
+      <div class="theme-toggle-knob" id="themeKnob">
+        <span id="themeIcon">🌙</span>
+      </div>
+    </div>
+
+    <!-- Refresh -->
+    <button class="icon-btn" id="refreshBtn" onclick="doRefresh()" title="Refresh data">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M13.5 8A5.5 5.5 0 112.5 5.5"/>
+        <path d="M2.5 2v3.5H6"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-tag">
+    <span class="hero-tag-dot"></span>
+    Toko Resmi HanzStore
+  </div>
+  <h1 class="hero-headline">
+    Produk <em>pilihan</em> terbaik<br>untuk Anda
+  </h1>
+  <p class="hero-sub">
+    Temukan semua produk terkurasi yang tersedia di toko kami,
+    diperbarui langsung oleh admin secara real-time.
+  </p>
+
+  <div class="stats-cluster">
+    <div class="stat-cell">
+      <span class="stat-num" id="statTotal">—</span>
+      <span class="stat-label">Total Produk</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-num" id="statMin">—</span>
+      <span class="stat-label">Harga Terendah</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-num" id="statMax">—</span>
+      <span class="stat-label">Harga Tertinggi</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-num" id="statAvg">—</span>
+      <span class="stat-label">Rata-rata</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTROLS ═══ -->
+<div class="controls">
+  <div class="filter-row">
+    <button class="fchip on" onclick="setFilter('all',this)">Semua</button>
+    <button class="fchip" onclick="setFilter('asc',this)">Harga ↑</button>
+    <button class="fchip" onclick="setFilter('desc',this)">Harga ↓</button>
+    <button class="fchip" onclick="setFilter('new',this)">Terbaru</button>
+  </div>
+  <div class="search-field">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="7" cy="7" r="5"/>
+      <path d="M11 11l3 3"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Cari nama produk…" autocomplete="off">
+  </div>
+</div>
+
+<div class="sort-meta">
+  Menampilkan <span id="countLabel">—</span> produk
+</div>
+
+<!-- ═══ GRID ═══ -->
+<main class="grid" id="productGrid">
+  <!-- skeletons will be replaced -->
+  <div class="skel-card">
+    <div class="skel" style="height:9px;width:50%;margin-bottom:14px"></div>
+    <div class="skel" style="height:22px;width:75%;margin-bottom:6px"></div>
+    <div class="skel" style="height:11px;width:35%;margin-bottom:22px"></div>
+    <div class="skel" style="height:1px;margin-bottom:18px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="skel" style="height:9px;width:40px;margin-bottom:5px"></div><div class="skel" style="height:18px;width:90px"></div></div>
+      <div class="skel" style="height:28px;width:70px;border-radius:999px"></div>
+    </div>
+  </div>
+  <div class="skel-card">
+    <div class="skel" style="height:9px;width:45%;margin-bottom:14px"></div>
+    <div class="skel" style="height:22px;width:80%;margin-bottom:6px"></div>
+    <div class="skel" style="height:11px;width:30%;margin-bottom:22px"></div>
+    <div class="skel" style="height:1px;margin-bottom:18px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="skel" style="height:9px;width:40px;margin-bottom:5px"></div><div class="skel" style="height:18px;width:80px"></div></div>
+      <div class="skel" style="height:28px;width:70px;border-radius:999px"></div>
+    </div>
+  </div>
+  <div class="skel-card">
+    <div class="skel" style="height:9px;width:55%;margin-bottom:14px"></div>
+    <div class="skel" style="height:22px;width:70%;margin-bottom:6px"></div>
+    <div class="skel" style="height:11px;width:40%;margin-bottom:22px"></div>
+    <div class="skel" style="height:1px;margin-bottom:18px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="skel" style="height:9px;width:40px;margin-bottom:5px"></div><div class="skel" style="height:18px;width:100px"></div></div>
+      <div class="skel" style="height:28px;width:70px;border-radius:999px"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <span class="footer-brand">HanzStore</span>
+  <span class="footer-copy">© 2025 · Data real-time · Semua harga dalam Rupiah</span>
+</footer>
+
+<!-- back to top -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Kembali ke atas">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <path d="M8 12V4M4 7l4-4 4 4"/>
+  </svg>
+</button>
+
 <script>
-  // ========================
-  // TAMBAH DATA
-  // ========================
-  document.getElementById("formBarang").addEventListener("submit", function(e) {
-    e.preventDefault();
+/* ── CONFIG ── */
+const BASE_URL = "http://program31.test/api-toko";
 
-    const nama = document.getElementById("nama").value.trim();
-    const harga = document.getElementById("harga").value;
-    const resp = document.getElementById("response");
+let allData    = [];
+let filterMode = 'all';
+let searchQ    = '';
 
-    fetch("https://farhantambahbarang.infinityfreeapp.com/api-toko/tambah_barang.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nama_barang: nama, harga: harga })
-    })
-    .then(res => res.json())
-    .then(data => {
-      resp.className = data.status === "success" ? "success" : "error";
-      resp.textContent = data.status === "success" ? "✅ " + data.pesan : "❌ " + data.pesan;
+/* ── THEME ── */
+const saved = localStorage.getItem('hz-theme') || 'dark';
+document.documentElement.setAttribute('data-theme', saved);
+updateThemeIcon(saved);
 
-      if (data.status === "success") {
-        document.getElementById("formBarang").reset();
-        loadData();
-      }
+function toggleTheme() {
+  const cur  = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('hz-theme', next);
+  updateThemeIcon(next);
+}
+function updateThemeIcon(t) {
+  document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
+}
 
-      setTimeout(() => {
-        resp.className = "";
-        resp.textContent = "";
-        resp.style.display = "none";
-      }, 3000);
+/* ── TOPBAR scroll ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('topbar').classList.toggle('scrolled', window.scrollY > 40);
+  document.getElementById('backTop').classList.toggle('visible', window.scrollY > 300);
+}, { passive: true });
+
+/* ── FORMAT ── */
+function fmt(n) {
+  const v = Number(n);
+  if (v >= 1_000_000) return (v / 1_000_000).toFixed(1).replace('.0','') + 'jt';
+  if (v >= 1_000)     return Math.round(v / 1000) + 'rb';
+  return v.toLocaleString('id-ID');
+}
+
+/* ── STATS ── */
+function renderStats(data) {
+  if (!data || !data.length) {
+    ['statTotal','statMin','statMax','statAvg'].forEach(id => document.getElementById(id).textContent = '0');
+    return;
+  }
+  const prices = data.map(i => Number(i.harga));
+  const avg    = Math.round(prices.reduce((a,b) => a+b, 0) / prices.length);
+  document.getElementById('statTotal').textContent = data.length;
+  document.getElementById('statMin').textContent   = 'Rp ' + fmt(Math.min(...prices));
+  document.getElementById('statMax').textContent   = 'Rp ' + fmt(Math.max(...prices));
+  document.getElementById('statAvg').textContent   = 'Rp ' + fmt(avg);
+}
+
+/* ── FILTER + SEARCH ── */
+function getVisible() {
+  let out = allData.filter(i => i.nama_barang.toLowerCase().includes(searchQ));
+  if (filterMode === 'asc')  out = [...out].sort((a,b) => Number(a.harga) - Number(b.harga));
+  if (filterMode === 'desc') out = [...out].sort((a,b) => Number(b.harga) - Number(a.harga));
+  if (filterMode === 'new')  out = [...out].reverse();
+  return out;
+}
+
+/* ── RENDER ── */
+function renderCards() {
+  const grid = document.getElementById('productGrid');
+  const data = getVisible();
+
+  document.getElementById('countLabel').textContent = data.length;
+
+  if (!allData.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        <span class="empty-icon">📭</span>
+        <h3>Belum ada produk</h3>
+        <p>Produk akan muncul di sini setelah admin menambahkan.</p>
+      </div>`;
+    return;
+  }
+
+  if (!data.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        <span class="empty-icon">🔍</span>
+        <h3>Tidak ditemukan</h3>
+        <p>Tidak ada produk yang cocok dengan "<strong>${searchQ}</strong>"</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = data.map((item, i) => `
+    <article class="pcard" style="animation-delay:${i * 55}ms">
+      <div class="card-num">#${String(item.id).padStart(3,'0')}</div>
+      <div class="card-cat"><span class="card-cat-dot"></span>Produk Toko</div>
+      <div class="card-name">${item.nama_barang}</div>
+      <div class="card-sub">ID · ${String(item.id).padStart(3,'0')}</div>
+      <div class="card-line"></div>
+      <div class="card-foot">
+        <div class="card-price">
+          <span class="price-label">Harga</span>
+          <span class="price-val">Rp ${Number(item.harga).toLocaleString('id-ID')}</span>
+        </div>
+        <div class="card-stock">
+          <span class="stock-dot"></span>
+          Tersedia
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+/* ── FILTER chips ── */
+function setFilter(mode, el) {
+  filterMode = mode;
+  document.querySelectorAll('.fchip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderCards();
+}
+
+/* ── SEARCH ── */
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchQ = this.value.toLowerCase().trim();
+  renderCards();
+});
+
+/* ── LOAD ── */
+function loadData(skeleton) {
+  if (skeleton) {
+    document.getElementById('productGrid').innerHTML = `
+      <div class="skel-card">
+        <div class="skel" style="height:9px;width:50%;margin-bottom:14px"></div>
+        <div class="skel" style="height:22px;width:75%;margin-bottom:6px"></div>
+        <div class="skel" style="height:11px;width:35%;margin-bottom:22px"></div>
+        <div class="skel" style="height:1px;margin-bottom:18px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div class="skel" style="height:9px;width:40px;margin-bottom:5px"></div><div class="skel" style="height:18px;width:90px"></div></div>
+          <div class="skel" style="height:28px;width:70px;border-radius:999px"></div>
+        </div>
+      </div>`.repeat(3);
+  }
+
+  fetch(`${BASE_URL}/get_barang.php`)
+    .then(r => r.json())
+    .then(res => {
+      allData = Array.isArray(res) ? res : (res.data || []);
+      renderStats(allData);
+      renderCards();
     })
     .catch(() => {
-      resp.className = "error";
-      resp.textContent = "❌ Gagal terhubung ke server.";
+      document.getElementById('productGrid').innerHTML = `
+        <div class="empty">
+          <span class="empty-icon">⚠️</span>
+          <h3>Gagal memuat data</h3>
+          <p>Pastikan server sedang berjalan lalu tekan Refresh.</p>
+        </div>`;
     });
-  });
+}
 
-  // ========================
-  // AMBIL & RENDER DATA
-  // ========================
-  function loadData() {
-    fetch("https://farhantambahbarang.infinityfreeapp.com/api-toko/get_barang.php")
-      .then(res => res.json())
-      .then(res => renderTable(res.data))
-      .catch(() => renderTable([]));
-  }
+function doRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  fetch(`${BASE_URL}/get_barang.php`)
+    .then(r => r.json())
+    .then(res => {
+      allData = Array.isArray(res) ? res : (res.data || []);
+      renderStats(allData);
+      renderCards();
+    })
+    .catch(() => {})
+    .finally(() => setTimeout(() => btn.classList.remove('spinning'), 600));
+}
 
-  function renderTable(data) {
-    const list = document.getElementById("listBarang");
-    const totalEl = document.getElementById("totalBarang");
-    const rataEl = document.getElementById("rataHarga");
-
-    if (!data || data.length === 0) {
-      list.innerHTML = `
-        <tr>
-          <td colspan="3">
-            <div class="empty-state">
-              <div class="empty-icon">📭</div>
-              <p>Belum ada data barang</p>
-            </div>
-          </td>
-        </tr>`;
-      totalEl.textContent = "0";
-      rataEl.textContent = "Rp 0";
-      return;
-    }
-
-    const total = data.length;
-    const rata = Math.round(data.reduce((s, i) => s + Number(i.harga), 0) / total);
-    totalEl.textContent = total;
-    rataEl.textContent = "Rp " + rata.toLocaleString("id-ID");
-
-    list.innerHTML = data.map((item, i) => `
-      <tr>
-        <td style="color:#9ab5d0; font-size:12px; font-weight:600;">${String(i + 1).padStart(2, "0")}</td>
-        <td><span class="item-name">${item.nama_barang}</span></td>
-        <td><span class="price-badge">Rp ${Number(item.harga).toLocaleString("id-ID")}</span></td>
-      </tr>
-    `).join("");
-  }
-
-  // LOAD AWAL
-  loadData();
+/* ── INIT ── */
+loadData(true);
+setInterval(doRefresh, 30000);
 </script>
-
 </body>
 </html>
